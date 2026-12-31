@@ -1,0 +1,16 @@
+/target/
+/dist/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.vscode/
+.DS_Store
+*.pem
+*.key
+*.p12
+*.pfx

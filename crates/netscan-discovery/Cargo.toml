@@ -1,0 +1,11 @@
+[package]
+name = "netscan-discovery"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+netscan-core = { path = "../netscan-core" }
+netscan-network = { path = "../netscan-network" }
+ipnet.workspace = true
+tokio.workspace = true
+dns-lookup.workspace = true

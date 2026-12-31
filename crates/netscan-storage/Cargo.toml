@@ -1,0 +1,9 @@
+[package]
+name = "netscan-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+rusqlite.workspace = true
+netscan-core = { path = "../netscan-core" }
+refinery.workspace = true

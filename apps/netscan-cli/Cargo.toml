@@ -1,0 +1,22 @@
+[package]
+name = "netscan-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[[bin]]
+name = "netscan"
+path = "src/main.rs"
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+netscan-network = { path = "../../crates/netscan-network" }
+netscan-discovery = { path = "../../crates/netscan-discovery" }
+netscan-storage = { path = "../../crates/netscan-storage" }
+netscan-scanner = { path = "../../crates/netscan-scanner" }
+netscan-diagnostics = { path = "../../crates/netscan-diagnostics" }
+tokio.workspace = true
+csv.workspace = true
+rusqlite.workspace = true
+netscan-export = { path = "../../crates/netscan-export" }
+netscan-device-intel = { path = "../../crates/netscan-device-intel" }

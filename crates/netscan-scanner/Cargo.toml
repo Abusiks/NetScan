@@ -1,0 +1,8 @@
+[package]
+name = "netscan-scanner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+tokio.workspace = true
+serde.workspace = true

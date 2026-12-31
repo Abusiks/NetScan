@@ -1,0 +1,17 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS networks (id INTEGER PRIMARY KEY, name TEXT NOT NULL, interface_name TEXT NOT NULL, cidr TEXT NOT NULL, gateway TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS devices (id INTEGER PRIMARY KEY, mac_address TEXT, hostname TEXT, custom_name TEXT, device_type TEXT NOT NULL DEFAULT 'Unknown', vendor TEXT, os_guess TEXT, confidence REAL NOT NULL DEFAULT 0, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, is_favorite INTEGER NOT NULL DEFAULT 0, notes TEXT);
+CREATE TABLE IF NOT EXISTS device_addresses (id INTEGER PRIMARY KEY, device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE, network_id INTEGER NOT NULL REFERENCES networks(id) ON DELETE CASCADE, ip_address TEXT NOT NULL, first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, UNIQUE(device_id, network_id, ip_address));
+CREATE TABLE IF NOT EXISTS scans (id INTEGER PRIMARY KEY, network_id INTEGER REFERENCES networks(id), profile_id INTEGER, started_at INTEGER NOT NULL, finished_at INTEGER, status TEXT NOT NULL, devices_found INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS scan_results (id INTEGER PRIMARY KEY, scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE, device_id INTEGER REFERENCES devices(id), ip_address TEXT NOT NULL, hostname TEXT, latency_ms REAL, status TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ports (id INTEGER PRIMARY KEY, device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE, port INTEGER NOT NULL, protocol TEXT NOT NULL DEFAULT 'tcp', state TEXT NOT NULL, service_name TEXT, last_checked INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS monitoring_samples (id INTEGER PRIMARY KEY, device_id INTEGER NOT NULL REFERENCES devices(id) ON DELETE CASCADE, timestamp INTEGER NOT NULL, latency_ms REAL, availability TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, network_id INTEGER REFERENCES networks(id), device_id INTEGER REFERENCES devices(id), event_type TEXT NOT NULL, severity TEXT NOT NULL, description TEXT NOT NULL, created_at INTEGER NOT NULL, acknowledged INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS scan_profiles (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, description TEXT NOT NULL, settings_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS user_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS oui_metadata (id INTEGER PRIMARY KEY, version TEXT NOT NULL, updated_at INTEGER NOT NULL, checksum TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_addresses_ip ON device_addresses(ip_address);
+CREATE INDEX IF NOT EXISTS idx_samples_device_time ON monitoring_samples(device_id, timestamp);
+CREATE INDEX IF NOT EXISTS idx_events_created ON events(created_at);
+CREATE INDEX IF NOT EXISTS idx_scan_results_scan ON scan_results(scan_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_network_interface_cidr ON networks(interface_name,cidr);

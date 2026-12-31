@@ -1,0 +1,54 @@
+name: Build desktop and CLI
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux GUI build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libx11-dev libxcursor-dev libxrandr-dev libxi-dev libxinerama-dev libwayland-dev libxkbcommon-dev libgl1-mesa-dev
+      - name: Verify workspace
+        run: |
+          cargo fmt --all -- --check
+          cargo check --workspace
+          cargo test --workspace
+      - name: Build portable applications
+        run: cargo build --release -p netscan-desktop -p netscan-cli
+      - name: Stage binaries (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/netscan-desktop.exe dist/
+          Copy-Item target/release/netscan.exe dist/
+      - name: Stage binaries (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist
+          cp target/release/netscan-desktop dist/
+          cp target/release/netscan dist/
+          chmod +x dist/netscan-desktop dist/netscan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netscan-${{ runner.os }}-${{ runner.arch }}
+          path: dist/*
+          if-no-files-found: error

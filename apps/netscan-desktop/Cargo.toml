@@ -1,0 +1,19 @@
+[package]
+name = "netscan-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+eframe.workspace = true
+egui.workspace = true
+egui_plot.workspace = true
+netscan-network = { path = "../../crates/netscan-network" }
+netscan-discovery = { path = "../../crates/netscan-discovery" }
+netscan-storage = { path = "../../crates/netscan-storage" }
+netscan-scanner = { path = "../../crates/netscan-scanner" }
+netscan-diagnostics = { path = "../../crates/netscan-diagnostics" }
+netscan-device-intel = { path = "../../crates/netscan-device-intel" }
+netscan-monitor = { path = "../../crates/netscan-monitor" }
+netscan-core = { path = "../../crates/netscan-core" }
+tokio.workspace = true
+serde_json.workspace = true

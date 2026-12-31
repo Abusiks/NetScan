@@ -1,0 +1,10 @@
+[package]
+name = "netscan-network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+netscan-core = { path = "../netscan-core" }
+if-addrs.workspace = true
+ipnet.workspace = true
+tokio.workspace = true
